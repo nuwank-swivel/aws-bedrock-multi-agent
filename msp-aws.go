@@ -18,7 +18,6 @@ type MspAwsStackProps struct {
 }
 
 const (
-	foundationModel = "amazon.titan-tg1-large"
 	getFranchisesFn = "getFranchises"
 	getOrdersFn     = "getOrders"
 	updateEmailFn   = "updateEmail"
@@ -34,6 +33,7 @@ func NewMspAwsStack(scope constructs.Construct, id string, props *MspAwsStackPro
 
 	// The code that defines your stack goes here
 
+	foundationModel := *awsbedrock.FoundationModelIdentifier_AMAZON_NOVA_LITE_V1_0().ModelId()
 	// IAM Role for Lambda Functions
 	lambdaRole := awsiam.NewRole(stack, jsii.String("LambdaRole"), &awsiam.RoleProps{
 		AssumedBy: awsiam.NewServicePrincipal(jsii.String("lambda.amazonaws.com"), nil),
@@ -70,7 +70,16 @@ func NewMspAwsStack(scope constructs.Construct, id string, props *MspAwsStackPro
 			"bedrock:AssociateAgentCollaborator",
 			"bedrock:DisassociateAgentCollaborator",
 			"bedrock:ListAgentCollaborators",
+
+			"bedrock:InvokeModel",
+			"bedrock:InvokeModelWithResponseStream",
+			"bedrock:InvokeAgent",
 		),
+		Resources: jsii.Strings("*"),
+	}))
+
+	bedrockRole.AddToPolicy(awsiam.NewPolicyStatement(&awsiam.PolicyStatementProps{
+		Actions:   jsii.Strings("lambda:InvokeFunction"),
 		Resources: jsii.Strings("*"),
 	}))
 
@@ -147,6 +156,10 @@ func NewMspAwsStack(scope constructs.Construct, id string, props *MspAwsStackPro
 						},
 						"is_read": &awsbedrock.CfnAgent_ParameterDetailProperty{
 							Type:     jsii.String("boolean"),
+							Required: jsii.Bool(true),
+						},
+						"email_id": &awsbedrock.CfnAgent_ParameterDetailProperty{
+							Type:     jsii.String("string"),
 							Required: jsii.Bool(true),
 						},
 					},

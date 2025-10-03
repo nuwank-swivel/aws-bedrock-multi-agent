@@ -32,3 +32,11 @@ This is a AWS CDK app. This app defines a multi-agentic workflow with AWS bedroc
   - try to define common action groups for duplicated ones and reuse them
   - use constants for function names in action groups
   - create new md files for agent instructions and read the input the instruction field for agents from them
+
+## Updates V4
+
+- TODO implement lambda functions
+  - TODO implement fetchEmails lambda to fetch unread email messages of inbox folder from outlook using microsoft graph API. After fetching emails it should also loop through the email list and fetch whole threads for each email. After that this lambda function should invoke the bedrock supervisor agent via agent arn (get this from ENV variable) and pass the email array.
+  - TODO implement the fetchMspData lambda to accept the input object from an Bedrock agent and to make a GET request to "https://mock-api.net/api/franchisedemo/franchise" and return a list of franchises if the function name of the input event is getFranchises.
+  - TODO implement the createDraft lambda to accept the input object from an Bedrock agent and to send a reply email as draft using microsoft graph API. to, from, message_id, and message_content will be passed in the input event as parameters. follow a similar pattern to fetchMspData and check if the function name in the input event is createDraft.
+  - TODO implement the updateEmail lambda to accept the input object from an Bedrock agent and to update an email using microsoft graph API. email_id, category_name and isRead will be passed as parameters from the agent. follow a similar pattern to fetchMspData and check if the function name in the input event is updateEmail.
